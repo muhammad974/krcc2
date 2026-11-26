@@ -22,6 +22,11 @@ interface ContactSectionProps {
   initialMaterial?: string;
 }
 
+// Dashboard (admin panel) address. Quote requests are saved there as Leads.
+const API_URL = ((import.meta as any).env?.VITE_API_URL || 'https://admin.krcc-ksa.com').replace(/\/+$/, '');
+
+// Old email service. Set SEND_EMAIL_COPY to true if you ALSO want an email copy of every request.
+const SEND_EMAIL_COPY = false;
 const EMAILJS = {
   serviceId: 'service_mt5tzn3',
   templateId: 'template_49qnsdi',
@@ -83,32 +88,62 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     setErrorMessage('');
     try {
       const f = formData;
-      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+
+      // Everything the customer filled in goes into the lead's message so nothing is lost.
+      const lines: string[] = [];
+      if (f.companyName) lines.push(`Company: ${f.companyName}`);
+      if (f.serviceCategory) lines.push(`Service: ${f.serviceCategory}`);
+      if (f.materialCategory) lines.push(`Material: ${f.materialCategory}`);
+      if (f.projectLocation) lines.push(`Project location: ${f.projectLocation}`);
+      if (f.projectArea) lines.push(`Project area: ${f.projectArea}`);
+      if (lines.length) lines.push('');
+      lines.push(f.projectDetails);
+
+      const res = await fetch(`${API_URL}/api/public/leads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          service_id: EMAILJS.serviceId,
-          template_id: EMAILJS.templateId,
-          user_id: EMAILJS.publicKey,
-          template_params: {
-            subject: `New quote request from ${f.fullName}`,
-            from_name: f.fullName, name: f.fullName, user_name: f.fullName, full_name: f.fullName,
-            from_email: f.email, email: f.email, user_email: f.email, reply_to: f.email,
-            phone: f.phone, user_phone: f.phone,
-            company: f.companyName || 'N/A', company_name: f.companyName || 'N/A',
-            service: f.serviceCategory || 'N/A', service_category: f.serviceCategory || 'N/A',
-            material: f.materialCategory || 'N/A', material_category: f.materialCategory || 'N/A',
-            location: f.projectLocation || 'N/A', project_location: f.projectLocation || 'N/A',
-            area: f.projectArea || 'N/A', project_area: f.projectArea || 'N/A',
-            message: f.projectDetails, project_details: f.projectDetails, details: f.projectDetails,
-            time: new Date().toLocaleString('en-GB', { timeZone: 'Asia/Riyadh' }),
-          },
+          name: f.fullName,
+          phone: f.phone,
+          email: f.email,
+          subject: `Quote request: ${f.serviceCategory || f.materialCategory || 'General enquiry'}`,
+          message: lines.join('\n'),
         }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        let msg = 'Request failed';
+        try { msg = (await res.json()).error || msg; } catch { /* keep default */ }
+        throw new Error(msg);
+      }
+
+      // Optional email copy (never blocks or fails the request)
+      if (SEND_EMAIL_COPY) {
+        fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: EMAILJS.serviceId,
+            template_id: EMAILJS.templateId,
+            user_id: EMAILJS.publicKey,
+            template_params: {
+              subject: `New quote request from ${f.fullName}`,
+              from_name: f.fullName, name: f.fullName, user_name: f.fullName, full_name: f.fullName,
+              from_email: f.email, email: f.email, user_email: f.email, reply_to: f.email,
+              phone: f.phone, user_phone: f.phone,
+              company: f.companyName || 'N/A', company_name: f.companyName || 'N/A',
+              service: f.serviceCategory || 'N/A', service_category: f.serviceCategory || 'N/A',
+              material: f.materialCategory || 'N/A', material_category: f.materialCategory || 'N/A',
+              location: f.projectLocation || 'N/A', project_location: f.projectLocation || 'N/A',
+              area: f.projectArea || 'N/A', project_area: f.projectArea || 'N/A',
+              message: f.projectDetails, project_details: f.projectDetails, details: f.projectDetails,
+              time: new Date().toLocaleString('en-GB', { timeZone: 'Asia/Riyadh' }),
+            },
+          }),
+        }).catch(() => { /* ignore */ });
+      }
       setSubmitted(true);
     } catch (err) {
-      console.error('Quote form send failed:', err);
+      console.error('Quote form failed:', err);
       setErrorMessage(
         language === 'ar'
           ? 'تعذر إرسال الطلب. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب.'

@@ -12,8 +12,8 @@ import {
 import './certificates.css';
 
 type Lang = 'en' | 'ar';
-type GroupId = 'standards' | 'government' | 'completion' | 'material' | 'prequal';
-type FilterId = GroupId;
+type GroupId = 'standards' | 'approvals' | 'letters';
+type FilterId = 'all' | GroupId;
 
 interface L10n {
   en: string;
@@ -29,8 +29,8 @@ interface CertItem {
   title: L10n;
   kind: L10n;
   issuer: L10n;
-  /** ISO dates (YYYY-MM-DD) exactly as printed on the document (leave out when the document has none) */
-  issued?: string;
+  /** ISO dates (YYYY-MM-DD) exactly as printed on the document */
+  issued: string;
   expires?: string;
   thumb: string;
   pages: string[];
@@ -111,7 +111,7 @@ const ITEMS: CertItem[] = [
   /* approvals and registrations */
   {
     id: 'aramco-approval',
-    group: 'prequal',
+    group: 'approvals',
     title: bi('Saudi Aramco registration', 'تسجيل أرامكو السعودية'),
     kind: bi('Registration approval letter', 'خطاب اعتماد التسجيل'),
     issuer: bi('Saudi Aramco, Supplier Registration Unit', 'أرامكو السعودية، وحدة تسجيل الموردين'),
@@ -127,7 +127,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'classification',
-    group: 'government',
+    group: 'approvals',
     title: bi('Municipal services classification', 'تصنيف مقدمي خدمات المدن'),
     kind: bi('Grade 3, construction and building', 'الدرجة الثالثة، التشييد والبناء'),
     issuer: bi('Ministry of Municipalities and Housing (Balady)', 'وزارة البلديات والإسكان (بلدي)'),
@@ -147,7 +147,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'sca-membership',
-    group: 'government',
+    group: 'approvals',
     title: bi('Saudi Contractors Authority', 'الهيئة السعودية للمقاولين'),
     kind: bi('Contractor membership certificate', 'شهادة عضوية مقاول'),
     issuer: bi('Saudi Contractors Authority', 'الهيئة السعودية للمقاولين'),
@@ -160,7 +160,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'monshaat',
-    group: 'government',
+    group: 'approvals',
     title: bi('Monsha’at SME certificate', 'شهادة منشآت'),
     kind: bi('Small and medium enterprise', 'منشأة صغيرة ومتوسطة'),
     issuer: bi(
@@ -183,7 +183,7 @@ const ITEMS: CertItem[] = [
   /* completion and reference letters */
   {
     id: 'khyber',
-    group: 'completion',
+    group: 'letters',
     title: bi('Khyber International Construction', 'خيبر إنترناشونال كونستركشن'),
     kind: bi('Waterproofing, Jazan', 'العزل المائي، جازان'),
     issuer: bi('Khyber International Construction Co.', 'شركة خيبر إنترناشونال كونستركشن'),
@@ -200,7 +200,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'kaab',
-    group: 'completion',
+    group: 'letters',
     title: bi('Kaab Modern Contracting', 'شركة الكعب الحديثة للمقاولات'),
     kind: bi('Waterproofing, Taif', 'العزل المائي، الطائف'),
     issuer: bi('Kaab Modern Contracting Co. (KMCC)', 'شركة الكعب الحديثة للمقاولات'),
@@ -216,7 +216,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'bedaa',
-    group: 'completion',
+    group: 'letters',
     title: bi('Bedaa Contracting', 'شركة بدائع للمقاولات'),
     kind: bi('Waterproofing, Taif', 'العزل المائي، الطائف'),
     issuer: bi('Bedaa Contracting Co.', 'شركة بدائع للمقاولات العامة'),
@@ -232,7 +232,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'fbc',
-    group: 'completion',
+    group: 'letters',
     title: bi('Future Building Contracting (FBC)', 'شركة بناء المستقبل المتميزة (FBC)'),
     kind: bi('Waterproofing, Riyadh', 'العزل المائي، الرياض'),
     issuer: bi(
@@ -252,7 +252,7 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'ejad',
-    group: 'completion',
+    group: 'letters',
     title: bi('Ejad United Contracting (EUCC)', 'شركة إيجاد المتحدة للمقاولات'),
     kind: bi('Waterproofing, Abha', 'العزل المائي، أبها'),
     issuer: bi('Ejad United Contracting Co.', 'شركة إيجاد المتحدة للمقاولات'),
@@ -269,14 +269,14 @@ const ITEMS: CertItem[] = [
   },
   {
     id: 'jeddah-first',
-    group: 'completion',
+    group: 'letters',
     title: bi('Jeddah First Group', 'مجموعة جدة الأولى'),
     kind: bi('Reference letter, Jeddah', 'خطاب تزكية، جدة'),
     issuer: bi('Jeddah First Group for Real Estate Co.', 'شركة مجموعة جدة الأولى للاستثمارات العقارية'),
     issued: '2023-08-06',
     thumb: `${BASE}/jeddah-first-thumb.jpg`,
     pages: [`${BASE}/jeddah-first.jpg`],
-    file: `${BASE}/jeddah-first.pdf`,
+    file: `${BASE}/jeddah-first.jpg`,
     facts: [
       {
         label: bi('Projects', 'المشاريع'),
@@ -291,229 +291,19 @@ const ITEMS: CertItem[] = [
       },
     ],
   },
-  {
-    id: 'local-content',
-    group: 'government',
-    title: bi('Local content certificate', 'شهادة المحتوى المحلي'),
-    kind: bi('Local content score 5.51%', 'نسبة المحتوى المحلي 5.51%'),
-    issuer: bi('Local Content and Government Procurement Authority (LCGPA)', 'هيئة المحتوى المحلي والمشتريات الحكومية'),
-    issued: '2026-06-02',
-    expires: '2026-07-31',
-    thumb: `${BASE}/local-content-thumb.jpg`,
-    pages: [`${BASE}/local-content.jpg`],
-    file: `${BASE}/local-content.pdf`,
-    wide: true,
-    ratio: 1.439,
-    facts: [
-      { label: bi('Certificate no.', 'رقم الشهادة'), value: bi('M 273717', 'M 273717') },
-      { label: bi('Local content score', 'نسبة المحتوى المحلي'), value: bi('5.51%', '5.51%') },
-      { label: bi('Financial year', 'السنة المالية'), value: bi('Year ended 31 Dec 2024', 'السنة المنتهية في 31 ديسمبر 2024') },
-    ],
-  },
-  {
-    id: 'aramco-fmar',
-    group: 'prequal',
-    title: bi('Aramco material approval (FMAR), PVC membrane', 'اعتماد مواد أرامكو (FMAR)، غشاء PVC'),
-    kind: bi('Waterproofing PVC membrane, Jafurah', 'غشاء PVC للعزل المائي، الجافورة'),
-    issuer: bi('Saudi Aramco, document transmittal and field material approval request', 'أرامكو السعودية، مراسلة المستندات وطلب اعتماد المواد'),
-    issued: '2024-08-20',
-    thumb: `${BASE}/aramco-fmar-thumb.jpg`,
-    pages: [1, 2].map((n) => `${BASE}/aramco-fmar-${n}.jpg`),
-    file: `${BASE}/aramco-fmar.pdf`,
-    facts: [
-      { label: bi('Document no.', 'رقم المستند'), value: bi('JUS&ICS-AR-FMAR-0066 (Rev. A1)', 'JUS&ICS-AR-FMAR-0066 (Rev. A1)') },
-      { label: bi('Project', 'المشروع'), value: bi('Jafurah Utilities, Sulfur and Interconnecting Systems, Package 3', 'مشروع الجافورة للمرافق والكبريت والأنظمة المترابطة، الحزمة 3') },
-      { label: bi('Material', 'المادة'), value: bi('Waterproofing PVC membrane', 'غشاء PVC للعزل المائي') },
-      { label: bi('Review result', 'نتيجة المراجعة'), value: bi('Reviewed with comments: membrane technically approved, guarantee certificate required', 'روجعت مع ملاحظات: الغشاء معتمد فنيا ويلزم تقديم شهادة ضمان') },
-      { label: bi('Vendor code', 'رمز المورد'), value: bi('10110264', '10110264') },
-    ],
-  },
-  {
-    id: 'fmar-jan-2024',
-    group: 'prequal',
-    title: bi('Aramco material approval (FMAR), roof materials', 'اعتماد مواد أرامكو (FMAR)، مواد الأسقف'),
-    kind: bi('Roof waterproofing and insulation materials, Jafurah', 'مواد العزل المائي والحراري للأسقف، الجافورة'),
-    issuer: bi('Saudi Aramco, document transmittal and field material approval request', 'أرامكو السعودية، إحالة مستندات وطلب اعتماد مواد'),
-    issued: '2024-01-25',
-    thumb: `${BASE}/fmar-jan-2024-thumb.jpg`,
-    pages: [1, 2].map((n) => `${BASE}/fmar-jan-2024-${n}.jpg`),
-    file: `${BASE}/fmar-jan-2024.pdf`,
-    facts: [
-      { label: bi('Document no.', 'رقم المستند'), value: bi('JUS&ICS-AR-FMAR-0045 (Rev. A1)', 'JUS&ICS-AR-FMAR-0045 (Rev. A1)') },
-      { label: bi('Project', 'المشروع'), value: bi('Jafurah Utilities, Sulfur and Interconnecting Systems, Package 3', 'مرافق الجافورة والكبريت وأنظمة الربط، الحزمة 3') },
-      { label: bi('Materials', 'المواد'), value: bi('Rigid insulation, insulation and bonding adhesives, lightweight screed admixture, aluminium flashing', 'عزل حراري صلب، لواصق العزل والتثبيت، إضافات المونة الخفيفة، فلاشينج ألمنيوم') },
-      { label: bi('Review result', 'نتيجة المراجعة'), value: bi('Reviewed with no comment, 25 Jan 2024', 'تمت المراجعة دون ملاحظات، 25 يناير 2024') },
-      { label: bi('Vendor code', 'رقم المورد'), value: bi('10110264', '10110264') },
-    ],
-  },
-  {
-    id: 'sedra-prequal',
-    group: 'prequal',
-    title: bi('Sedra 4 pre-qualification', 'التأهيل المسبق، مشروع سدرة 4'),
-    kind: bi('Waterproofing, all systems subcontractor, Phase 4', 'مقاول باطن العزل المائي لجميع الأنظمة، المرحلة 4'),
-    issuer: bi('East Consulting Engineering Center (ECEC), for China Harbour Engineering', 'مركز الشرق للاستشارات الهندسية (ECEC)، لصالح China Harbour Engineering'),
-    issued: '2026-09-08',
-    thumb: `${BASE}/sedra-prequal-thumb.jpg`,
-    pages: [1, 2].map((n) => `${BASE}/sedra-prequal-${n}.jpg`),
-    file: `${BASE}/sedra-prequal.pdf`,
-    facts: [
-      { label: bi('Reference', 'المرجع'), value: bi('00104-CHE-003199-PQL-ARC-000062', '00104-CHE-003199-PQL-ARC-000062') },
-      { label: bi('Project', 'المشروع'), value: bi('Sedra 4 (Roshn), infrastructure and vertical works', 'سدرة 4 (روشن)، أعمال البنية التحتية والأعمال الرأسية') },
-      { label: bi('Main contractor', 'المقاول الرئيسي'), value: bi('Branch of China Harbour Engineering Company Ltd', 'فرع شركة China Harbour Engineering') },
-      { label: bi('Result', 'النتيجة'), value: bi('Approved as noted (Code B), 8 Sep 2026', 'معتمد مع ملاحظات (Code B)، 8 سبتمبر 2026') },
-    ],
-  },
-  {
-    id: 'mapei-applicator',
-    group: 'material',
-    title: bi('Mapei approved applicator', 'مطبّق معتمد من مابي'),
-    kind: bi('Mapefloor flooring systems', 'أنظمة أرضيات Mapefloor'),
-    issuer: bi('Mapei Saudia (Sole Shareholder L.L.C.)', 'مابي السعودية (شركة شخص واحد ذ.م.م)'),
-    issued: '2023-09-16',
-    expires: '2027-06-28',
-    thumb: `${BASE}/mapei-applicator-thumb.jpg`,
-    pages: [`${BASE}/mapei-applicator.jpg`],
-    file: `${BASE}/mapei-applicator.pdf`,
-    facts: [
-      { label: bi('Document no.', 'رقم المستند'), value: bi('TSD/AAC/KRCC/0126-023', 'TSD/AAC/KRCC/0126-023') },
-      { label: bi('Products', 'المنتجات'), value: bi('Mapefloor CPU+/MF, CPU+/RT, FC 200 ME, I 300 SL ME', 'Mapefloor CPU+/MF, CPU+/RT, FC 200 ME, I 300 SL ME') },
-    ],
-  },
-  {
-    id: 'fosroc-applicator',
-    group: 'material',
-    title: bi('Fosroc approved applicator', 'مطبّق معتمد من فوسروك'),
-    kind: bi('Waterproofing, epoxy flooring and repair systems', 'العزل المائي وأرضيات الإيبوكسي وأنظمة الإصلاح'),
-    issuer: bi('Fosam Company Limited (Saudi Fosroc)', 'شركة فوسام المحدودة (فوسروك السعودية)'),
-    issued: '2025-06-24',
-    thumb: `${BASE}/fosroc-applicator-thumb.jpg`,
-    pages: [`${BASE}/fosroc-applicator.jpg`],
-    file: `${BASE}/fosroc-applicator.pdf`,
-    facts: [
-      { label: bi('Reference', 'المرجع'), value: bi('AW-CR-GEN-LE-2202025', 'AW-CR-GEN-LE-2202025') },
-      { label: bi('Systems', 'الأنظمة'), value: bi('Waterproofing, epoxy flooring, repair and protection', 'العزل المائي وأرضيات الإيبوكسي والإصلاح والحماية') },
-      { label: bi('Trained technicians', 'الفنيون المدرّبون'), value: bi('Six technicians named in the letter', 'ستة فنيين مذكورين في الخطاب') },
-    ],
-  },
-  {
-    id: 'kingspan-applicator',
-    group: 'material',
-    title: bi('Kingspan authorised applicator', 'مطبّق معتمد من كينغسباين'),
-    kind: bi('Kingspan Therma TR27', 'Kingspan Therma TR27'),
-    issuer: bi('Kingspan Insulation LLC', 'كينغسباين للعزل ذ.م.م'),
-    issued: '2024-05-02',
-    thumb: `${BASE}/kingspan-applicator-thumb.jpg`,
-    pages: [`${BASE}/kingspan-applicator.jpg`],
-    file: `${BASE}/kingspan-applicator.pdf`,
-    facts: [
-      { label: bi('Reference', 'المرجع'), value: bi('DdP/2024051', 'DdP/2024051') },
-      { label: bi('Product', 'المنتج'), value: bi('Kingspan Therma TR27', 'Kingspan Therma TR27') },
-      { label: bi('Support', 'الدعم'), value: bi('Periodic site visits and observations during projects', 'زيارات ومعاينات دورية للموقع خلال المشاريع') },
-    ],
-  },
-  {
-    id: 'henkel-applicator',
-    group: 'material',
-    title: bi('Henkel Polybit approved applicator', 'مطبّق معتمد من هنكل بوليبت'),
-    kind: bi('Bitumen, cementitious and polyurethane waterproofing', 'العزل المائي بالبيتومين والمواد الإسمنتية والبولي يوريثان'),
-    issuer: bi('Henkel Polybit Industries Ltd.', 'هنكل بوليبت للصناعات المحدودة'),
-    issued: '2026-04-04',
-    expires: '2027-04-04',
-    thumb: `${BASE}/henkel-applicator-thumb.jpg`,
-    pages: [`${BASE}/henkel-applicator.jpg`],
-    file: `${BASE}/henkel-applicator.pdf`,
-    facts: [
-      { label: bi('Reference', 'المرجع'), value: bi('HPIL/KRCC/1782/2354/13', 'HPIL/KRCC/1782/2354/13') },
-      { label: bi('Validity', 'مدة الصلاحية'), value: bi('One year from the date of issue', 'سنة من تاريخ الإصدار') },
-    ],
-  },
-  {
-    id: 'spfa-membership',
-    group: 'material',
-    title: bi('SPFA membership', 'عضوية SPFA'),
-    kind: bi('Spray Polyurethane Foam Alliance', 'تحالف رغوة البولي يوريثان المرشوشة'),
-    issuer: bi('Spray Polyurethane Foam Alliance (SPFA)', 'تحالف رغوة البولي يوريثان المرشوشة (SPFA)'),
-    expires: '2027-07-24',
-    thumb: `${BASE}/spfa-membership-thumb.jpg`,
-    pages: [`${BASE}/spfa-membership.jpg`],
-    file: `${BASE}/spfa-membership.pdf`,
-    wide: true,
-    ratio: 1.25,
-    facts: [
-      { label: bi('Member no.', 'رقم العضوية'), value: bi('52104592', '52104592') },
-    ],
-  },
-  {
-    id: 'techno-rubber',
-    group: 'material',
-    title: bi('Techno Rubber confirmation letter', 'خطاب تأكيد من تكنو رابر'),
-    kind: bi('EPDM application, Jafurah Aramco', 'تركيب EPDM، الجافورة أرامكو'),
-    issuer: bi('Techno Rubber Company Ltd.', 'شركة المطاط الفني المحدودة'),
-    issued: '2024-05-26',
-    thumb: `${BASE}/techno-rubber-thumb.jpg`,
-    pages: [`${BASE}/techno-rubber.jpg`],
-    file: `${BASE}/techno-rubber.pdf`,
-    facts: [
-      { label: bi('Project', 'المشروع'), value: bi('Jafurah, Aramco', 'الجافورة، أرامكو') },
-      { label: bi('Confirmation', 'التأكيد'), value: bi('Air bubbles in the EPDM installation do not affect membrane performance or cause leakage', 'فقاعات الهواء في تركيب EPDM لا تؤثر على أداء الغشاء ولا تسبب أي تسرب') },
-    ],
-  },
-  {
-    id: 'sumou-approval',
-    group: 'prequal',
-    title: bi('Dar Sumou waterproofing approval', 'اعتماد العزل المائي، دار سمو'),
-    kind: bi('Pre-qualification submittal, Jeddah', 'طلب تأهيل مسبق، جدة'),
-    issuer: bi('Project consultant, Dar Sumou', 'استشاري مشروع دار سمو'),
-    issued: '2023-02-25',
-    thumb: `${BASE}/sumou-approval-thumb.jpg`,
-    pages: [`${BASE}/sumou-approval.jpg`],
-    file: `${BASE}/sumou-approval.pdf`,
-    facts: [
-      { label: bi('Submittal no.', 'رقم الطلب'), value: bi('MTC_SUB_PQ_ARCH_049_R1', 'MTC_SUB_PQ_ARCH_049_R1') },
-      { label: bi('Project', 'المشروع'), value: bi('Dar Sumou, 206 villas, Jeddah', 'مشروع دار سمو، 206 فلل، جدة') },
-      { label: bi('Scope', 'نطاق العمل'), value: bi('Wet areas: acrylic modified cementitious coating. Roofs: polyurethane foam spray', 'المناطق الرطبة: طلاء إسمنتي معدّل بالأكريليك. الأسطح: رغوة البولي يوريثان المرشوشة') },
-      { label: bi('Result', 'النتيجة'), value: bi('Approved as noted, 25 Feb 2023', 'معتمد مع الملاحظات، 25 فبراير 2023') },
-    ],
-  },
-  {
-    id: 'sinohydro-hse',
-    group: 'completion',
-    title: bi('Sinohydro HSE performance certificate', 'شهادة أداء الصحة والسلامة، سينوهيدرو'),
-    kind: bi('Development Housing Project, Jazan', 'مشروع الإسكان التنموي، جازان'),
-    issuer: bi('Sinohydro Corporation, HSE department', 'سينوهيدرو، قسم الصحة والسلامة والبيئة'),
-    issued: '2022-08-24',
-    thumb: `${BASE}/sinohydro-hse-thumb.jpg`,
-    pages: [`${BASE}/sinohydro-hse.jpg`],
-    file: `${BASE}/sinohydro-hse.pdf`,
-    wide: true,
-    ratio: 1.169,
-    facts: [
-      { label: bi('Project', 'المشروع'), value: bi('Development Housing Project for Jazan, KSA', 'مشروع الإسكان التنموي بجازان') },
-      { label: bi('Recognition', 'سبب التقدير'), value: bi('Outstanding performance in health, safety and environment', 'أداء متميز في الصحة والسلامة والبيئة') },
-    ],
-  },
 ];
 
 const PAPER_ORDER = [
-  /* 1. ISO (profile page 25) */
-  'iso-14001', 'iso-9001', 'iso-45001',
-  /* 2. government approvals (profile pages 25-26) */
-  'classification', 'monshaat', 'local-content', 'sca-membership',
-  /* 3. completion certificates (profile pages 29-30) */
-  'bedaa', 'ejad', 'fbc', 'kaab', 'khyber', 'jeddah-first', 'sinohydro-hse',
-  /* 4. material approvals (profile page 24) */
-  'kingspan-applicator', 'fosroc-applicator', 'techno-rubber', 'mapei-applicator', 'henkel-applicator', 'spfa-membership',
-  /* 5. project approval and pre-qualification (profile pages 31-32) */
-  'aramco-approval', 'fmar-jan-2024', 'aramco-fmar', 'sedra-prequal', 'sumou-approval',
+  'iso-9001', 'iso-14001', 'iso-45001',
+  'classification', 'aramco-approval', 'monshaat', 'sca-membership',
+  'khyber', 'kaab', 'bedaa', 'fbc', 'ejad', 'jeddah-first',
 ];
 ITEMS.sort((a, b) => PAPER_ORDER.indexOf(a.id) - PAPER_ORDER.indexOf(b.id));
 
 const GROUPS: { id: GroupId; title: L10n; tab: L10n }[] = [
-  { id: 'standards', title: bi('ISO certifications', 'شهادات الآيزو'), tab: bi('ISO certificates', 'شهادات الآيزو') },
-  { id: 'government', title: bi('Government approval certificates', 'شهادات الاعتماد الحكومية'), tab: bi('Government approvals', 'الاعتمادات الحكومية') },
-  { id: 'completion', title: bi('Completion certificates', 'شهادات الإنجاز'), tab: bi('Completion certificates', 'شهادات الإنجاز') },
-  { id: 'material', title: bi('Material approval certificates', 'شهادات اعتماد المواد'), tab: bi('Material approvals', 'اعتماد المواد') },
-  { id: 'prequal', title: bi('Project approval and pre-qualification', 'اعتماد المشاريع والتأهيل المسبق'), tab: bi('Project approval & pre-qualification', 'اعتماد المشاريع والتأهيل المسبق') },
+  { id: 'standards', title: bi('Management system standards', 'معايير نظم الإدارة'), tab: bi('ISO standards', 'معايير الآيزو') },
+  { id: 'approvals', title: bi('Approvals and registrations', 'الاعتمادات والتسجيلات'), tab: bi('Approvals', 'الاعتمادات') },
+  { id: 'letters', title: bi('Completion and reference letters', 'شهادات الإنجاز وخطابات العملاء'), tab: bi('Client letters', 'خطابات العملاء') },
 ];
 
 const REGISTRATIONS = [
@@ -522,10 +312,6 @@ const REGISTRATIONS = [
   { id: 'sca', logo: '/assets/certs/sca.png', name: bi('Saudi Contractors Authority', 'الهيئة السعودية للمقاولين'), code: bi('Membership no. 419341932', 'رقم العضوية 419341932') },
   { id: 'grade', logo: '/assets/certs/grade3.png', name: bi('Municipal classification', 'تصنيف مقدمي خدمات المدن'), code: bi('Grade 3, certificate 2024000484', 'الدرجة الثالثة، شهادة 2024000484') },
 ];
-
-/* Every certificate image already has the KRCC watermark burned into its pixels
-   (npm run watermark). This only stops casual right-click / drag saving. */
-const blockSave = (e: React.SyntheticEvent) => e.preventDefault();
 
 const ROTATIONS = [-1.8, 1.4, -0.8, 2, -1.3, 0.9, -2, 1.1, -0.6, 1.7, -1.5, 0.7, 1.2];
 
@@ -547,11 +333,8 @@ function validity(item: CertItem, lang: Lang): { text: string; state: 'valid' | 
       ? { text: lang === 'ar' ? `انتهت في ${date}` : `Expired ${date}`, state: 'ended' }
       : { text: lang === 'ar' ? `سارية حتى ${date}` : `Valid until ${date}`, state: 'valid' };
   }
-  if (item.issued) {
-    const date = fmtDate(item.issued, lang);
-    return { text: lang === 'ar' ? `صدرت في ${date}` : `Issued ${date}`, state: 'issued' };
-  }
-  return { text: lang === 'ar' ? 'مستند الشركة' : 'Company document', state: 'issued' };
+  const date = fmtDate(item.issued, lang);
+  return { text: lang === 'ar' ? `صدرت في ${date}` : `Issued ${date}`, state: 'issued' };
 }
 
 function useInView<T extends HTMLElement>(threshold = 0.12) {
@@ -652,7 +435,7 @@ const Paper: React.FC<{
     >
       <span className="cv-sheet" ref={sheetRef}>
         <span className="cv-page">
-          <img src={item.thumb} alt={title} loading="lazy" draggable={false} onContextMenu={blockSave} />
+          <img src={item.thumb} alt={title} loading="lazy" draggable={false} />
           <span className="cv-glare" />
           <span className="cv-open">
             <FileText size={12} />
@@ -771,7 +554,7 @@ const Viewer: React.FC<{
               style={{ width: zoomed ? '170%' : '100%', maxWidth: zoomed ? 'none' : item.wide ? '60rem' : '38rem' }}
             >
               {item.pages.map((src, i) => (
-                <img key={src} src={src} alt={`${item.title[lang]} (${i + 1})`} draggable={false} onContextMenu={blockSave} onDragStart={blockSave} onClick={() => setZoomed((z) => !z)} />
+                <img key={src} src={src} alt={`${item.title[lang]} (${i + 1})`} onClick={() => setZoomed((z) => !z)} />
               ))}
             </div>
           </div>
@@ -782,12 +565,10 @@ const Viewer: React.FC<{
                 <dt>{isAr ? 'الجهة المصدرة' : 'Issued by'}</dt>
                 <dd>{item.issuer[lang]}</dd>
               </div>
-              {item.issued && (
-                <div>
-                  <dt>{isAr ? 'تاريخ الإصدار' : 'Issue date'}</dt>
-                  <dd>{fmtDate(item.issued, lang)}</dd>
-                </div>
-              )}
+              <div>
+                <dt>{isAr ? 'تاريخ الإصدار' : 'Issue date'}</dt>
+                <dd>{fmtDate(item.issued, lang)}</dd>
+              </div>
               {item.expires && (
                 <div>
                   <dt>{isAr ? 'تاريخ الانتهاء' : 'Expiry date'}</dt>
@@ -806,9 +587,6 @@ const Viewer: React.FC<{
                 </div>
               ))}
             </dl>
-            <p className="cv-wm-note">
-              {isAr ? 'جميع النسخ المعروضة تحمل علامة KRCC المائية.' : 'Every copy shown here carries the KRCC watermark.'}
-            </p>
           </aside>
         </div>
       </div>
@@ -820,20 +598,21 @@ const Viewer: React.FC<{
 export const CertificationsSection: React.FC = () => {
   const { t, language } = useLanguage();
   const lang: Lang = language === 'ar' ? 'ar' : 'en';
-  const [filter, setFilter] = useState<FilterId>('standards');
+  const [filter, setFilter] = useState<FilterId>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const spotRef = useRef<HTMLDivElement>(null);
   const [statsRef, statsSeen] = useInView<HTMLDivElement>(0.4);
   const [boardRef, boardSeen] = useInView<HTMLDivElement>(0.08);
 
-  const visibleGroups = GROUPS.filter((g) => g.id === filter).map((g) => ({
+  const visibleGroups = GROUPS.filter((g) => filter === 'all' || g.id === filter).map((g) => ({
     ...g,
     items: ITEMS.filter((i) => i.group === g.id),
   }));
   const flat = visibleGroups.flatMap((g) => g.items);
 
   const tabs: { id: FilterId; label: string; count: number }[] = [
+    { id: 'all', label: lang === 'ar' ? 'الكل' : 'All documents', count: ITEMS.length },
     ...GROUPS.map((g) => ({ id: g.id as FilterId, label: g.tab[lang], count: ITEMS.filter((i) => i.group === g.id).length })),
   ];
 
@@ -875,7 +654,7 @@ export const CertificationsSection: React.FC = () => {
             <div className="cv-block-title">{lang === 'ar' ? 'ملف الاعتمادات' : 'Credentials on file'}</div>
             <Stat target={ITEMS.length} active={statsSeen} label={lang === 'ar' ? 'مستند' : 'Documents'} />
             <Stat target={ITEMS.filter((i) => i.group === 'standards').length} active={statsSeen} label={lang === 'ar' ? 'معايير آيزو' : 'ISO standards'} />
-            <Stat target={GROUPS.length} active={statsSeen} label={lang === 'ar' ? 'تصنيفات' : 'Categories'} />
+            <Stat target={ITEMS.filter((i) => i.group === 'letters').length} active={statsSeen} label={lang === 'ar' ? 'خطابات عملاء' : 'Client letters'} />
           </div>
         </header>
 
